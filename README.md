@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portola — Settlement Monitoring Dashboard
 
-## Getting Started
+A settlement monitoring dashboard built with Next.js and shadcn/ui. It displays transactions in a scrollable table with single and batch “Clear Funds” actions, compliance rules for high-value transfers, and a live-feed simulation.
 
-First, run the development server:
+## Features
+
+- **Transaction grid** — 50 mock transactions (ID, client name, amount, status, timestamp) in a scrollable table with status badges (Pending / Cleared / Failed).
+- **Clear Funds (single)** — “Clear Funds” on Pending rows; mock API takes ~1.5s; button shows “Processing...” and then status becomes Cleared (or Failed on API error).
+- **Compliance** — Rows with amount > $10,000 are highlighted in red; Clear Funds is locked on those unless **Super Admin Override** (toggle in header) is ON.
+- **Live feed** — New transactions are simulated every 2 seconds and buffered; a “N new transactions” bar with **Load new** lets you prepend them without shifting the list under the cursor.
+- **Batch settlement** — Checkboxes on Pending rows; **Clear Selected** processes all selected concurrently with resilient handling: successes become Cleared, failures become Failed (mock API has ~10% random failure).
+
+## Tech stack
+
+- **Next.js 16** (App Router)
+- **React 19**
+- **TypeScript**
+- **Tailwind CSS v4**
+- **shadcn/ui** (Table, Button, Badge, Switch, Checkbox)
+
+## Prerequisites
+
+- **Node.js** 18+ (recommend 20+)
+- **npm** (or yarn / pnpm / bun)
+
+## How to run
+
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Start the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The app will be available at [http://localhost:3000](http://localhost:3000). Open it in your browser to use the dashboard.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. Other scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Build for production:**  
+  `npm run build`
 
-## Learn More
+- **Run production build:**  
+  `npm run start`  
+  (run `npm run build` first)
 
-To learn more about Next.js, take a look at the following resources:
+- **Lint:**  
+  `npm run lint`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+portola/
+├── app/
+│   ├── globals.css      # Global and theme styles
+│   ├── layout.tsx       # Root layout and metadata
+│   └── page.tsx         # Settlement dashboard (main UI)
+├── components/
+│   └── ui/              # shadcn components (table, button, badge, switch, checkbox)
+├── lib/
+│   ├── api.ts           # Mock clearFunds API (1.5s delay, 10% failure)
+│   ├── types.ts         # Transaction type
+│   ├── mockTransactions.ts  # 50 initial + single new-transaction generator
+│   └── utils.ts         # cn() for classNames
+├── package.json
+├── next.config.ts
+├── tsconfig.json
+└── README.md
+```
 
-## Deploy on Vercel
+## Learn more
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [Next.js Documentation](https://nextjs.org/docs)
+- [shadcn/ui](https://ui.shadcn.com/)
