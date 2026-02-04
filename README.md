@@ -72,6 +72,31 @@ portola/
 └── README.md
 ```
 
+## Trade-offs, improvements & decisions
+
+### Trade-offs
+
+- **Single-page component** — The dashboard lives mostly in `app/page.tsx`. That keeps everything in one place and gets the MVP running quickly, but makes the file large and harder to unit-test or reuse in other routes.
+- **Client-only state** — Transactions, selection, and override are all in React state. A refresh or new tab loses everything; there is no persistence or real backend.
+- **Mock API** — `clearFunds` is a local delay plus 10% random failure. There is no retry UI for Failed rows; the user would have to select and “Clear Selected” again (or a future “Retry” action).
+
+### Areas to improve
+
+- **Structure** — Extract the table, header, “Load new” bar, and batch controls into smaller components and custom hooks (e.g. `useTransactions`, `useSelection`) so logic is testable and reusable.
+- **Retry** — Add an explicit “Retry” (or “Clear again”) action for Failed transactions instead of relying on re-selection and batch.
+- **Data** — Replace mock data with a real API or DB; add filtering, sorting, and pagination (or virtual scrolling) if the list grows.
+- **Resilience** — Error boundaries and loading/empty states; optional toast or inline feedback when batch partially fails.
+- **Testing** — Unit tests for `lib/` (mock data, API shape) and integration tests for the dashboard flows.
+- **Accessibility** — Keyboard navigation, clearer labels/ARIA where needed, and focus management after batch or “Load new”.
+
+### Decisions worth calling out
+
+- **“Load new” buffer** — New live transactions are buffered and only prepended when the user clicks “Load new”, so the list doesn’t shift under the cursor (Twitter-style). Trade-off: new data isn’t visible until the user opts in.
+- **Batch with `Promise.allSettled()`** — All selected items are cleared concurrently; each result is handled independently. Rejected calls set status to **Failed** (not back to Pending) so it’s obvious which ones need attention. We avoid `Promise.all()` so one failure doesn’t cancel the rest.
+- **Optimistic batch update** — On “Clear Selected”, all selected rows are set to Cleared immediately; then any rejected API calls revert those rows to Failed. The UI feels fast; only failures are corrected after the fact.
+- **Compliance in the UI only** — High-value highlighting and the Super Admin lock are enforced in the client. A real system would enforce these rules on the server as well.
+- **Batch ignores high-value lock** — “Clear Selected” processes every selected Pending row. We don’t exclude high-value rows when the override is OFF; that could be tightened so bulk clear respects the same lock as single “Clear Funds”.
+
 ## Learn more
 
 - [Next.js Documentation](https://nextjs.org/docs)
